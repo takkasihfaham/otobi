@@ -1,0 +1,169 @@
+// coded by arxenova social
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String?
+  email         String         @unique
+  password      String?
+  phone         String?
+  address       String?
+  areaId        String?
+  areaName      String?
+  role          Role           @default(USER)
+  isVerified    Boolean        @default(false)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  cartItems     CartItem[]
+  wishlistItems WishlistItem[]
+}
+
+model Product {
+  id            String         @id @default(cuid())
+  title         String
+  description   String         @db.Text
+  price         Decimal        @db.Decimal(10, 2)
+  weight        Int            @default(300)
+  image         String
+  category      String?
+  rating        Int            @default(0)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  cartItems     CartItem[]
+  wishlistItems WishlistItem[]
+}
+
+model VerificationToken {
+  id        String   @id @default(cuid())
+  email     String
+  code      String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([email])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  email     String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([email])
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  quantity  Int      @default(1)
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, productId])
+}
+
+model WishlistItem {
+  id        String   @id @default(cuid())
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+}
+
+model Order {
+  id                  String   @id
+  biteshipOrderId     String?  @unique
+  biteshipWaybillId   String?
+  biteshipStatus      String?  @default("waiting_payment")
+  courierCompany      String
+  courierServiceCode  String   @default("")
+  courierServiceName  String
+  shippingCost        Int
+  recipientName       String
+  recipientPhone      String
+  recipientEmail      String
+  recipientAddress    String
+  recipientAreaId     String
+  recipientAreaName   String
+  recipientPostalCode String?
+  destinationLat      Float?
+  destinationLng      Float?
+  itemsJson           String   @db.Text
+  subtotal            Int
+  total               Int
+  xenditInvoiceId     String?  @unique
+  paymentUrl          String?  @db.Text
+  paymentStatus       String   @default("PENDING") // PENDING | PAID | EXPIRED | FAILED
+  paymentMethod       String?
+  paidAt              DateTime?
+  userId              String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model Promo {
+  id          String   @id @default(cuid())
+  title       String
+  description String?  @db.Text
+  image       String?
+  discountPct Int      @default(0)
+  isActive    Boolean  @default(true)
+  startDate   DateTime?
+  endDate     DateTime?
+  code        String?  @unique
+  type        String   @default("ALL") // ALL | CATEGORY | PRODUCTS
+  categories  String?  @db.Text
+  productIds  String?  @db.Text
+  minOrder    Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Blog {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  excerpt     String?  @db.Text
+  content     String   @db.Text
+  image       String?
+  author      String?
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model LinkItem {
+  id        String   @id @default(cuid())
+  title     String
+  url       String
+  iconType  String?  @default("default")
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
